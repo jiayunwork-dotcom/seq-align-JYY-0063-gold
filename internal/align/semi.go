@@ -85,7 +85,7 @@ func SemiGlobal(query, reference string, s scoring.Scheme) (Result, error) {
 	reverse(alignA)
 	reverse(alignB)
 
-	return buildResult(alignA, alignB, bestScore, m, n), nil
+	return buildResult(alignA, alignB, bestScore, 0, 0), nil
 }
 
 func max3(a, b, c int) int {

@@ -354,10 +354,21 @@ func localAffine(a, b string, s scoring.Scheme) (Result, error) {
 			dp[i][j].m = best
 			tr[i][j].mFrom = from
 
+			// Track maximum
 			if dp[i][j].m > maxScore {
 				maxScore = dp[i][j].m
 				maxI, maxJ = i, j
 				maxMatrix = 'm'
+			}
+			if dp[i][j].ix > maxScore {
+				maxScore = dp[i][j].ix
+				maxI, maxJ = i, j
+				maxMatrix = 'x'
+			}
+			if dp[i][j].iy > maxScore {
+				maxScore = dp[i][j].iy
+				maxI, maxJ = i, j
+				maxMatrix = 'y'
 			}
 		}
 	}
@@ -367,7 +378,10 @@ func localAffine(a, b string, s scoring.Scheme) (Result, error) {
 	}
 
 	ra, rb := tracebackAffine(tr, dp, maxI, maxJ, maxMatrix, a, b, true)
-	return buildResult(ra, rb, maxScore, maxI, maxJ), nil
+	// startA/startB: where the local alignment begins in original sequences
+	startA := maxI - countNonGap(ra)
+	startB := maxJ - countNonGap(rb)
+	return buildResult(ra, rb, maxScore, startA, startB), nil
 }
 
 func tracebackAffine(tr [][]traceEntry, dp [][]affineCell, i, j int, matrix byte, a, b string, local bool) ([]byte, []byte) {
